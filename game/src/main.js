@@ -224,6 +224,10 @@ function drawHud(now) {
   ctx.fillStyle = '#c9b8e8';
   ctx.font = '16px Georgia, serif';
   ctx.fillText(`hints ${'●'.repeat(state.hintsLeft)}${'○'.repeat(Math.max(0, level.hints - state.hintsLeft))} · mistakes ${state.mistakes}`, 1256, 118);
+  if (state.combo >= 2) { // combo flame meter, fills toward x6
+    rr(1056, 96, 200, 8, 4); ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fill();
+    rr(1056, 96, 200 * Math.min(1, state.combo / 6), 8, 4); ctx.fillStyle = '#ff9d6b'; ctx.fill();
+  }
 
   // Departure clock: a bar that drains and a number that shouts late.
   const frac = Math.max(0, state.timeLeft / level.seconds);
@@ -255,14 +259,15 @@ function drawPanels(now) {
     // Markers on every difference found, in both pictures.
     for (const slot of state.found) {
       const d = DIFFS[slot];
-      const pulse = 1 + Math.sin(now / 240) * 0.05;
-      ctx.beginPath(); ctx.arc(p.x + d.x, p.y + d.y, d.r * pulse, 0, 7);
-      ctx.strokeStyle = '#57d977'; ctx.lineWidth = 5; ctx.stroke();
-      ctx.beginPath(); ctx.arc(p.x + d.x, p.y + d.y, d.r * pulse + 5, 0, 7);
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; ctx.stroke();
+      const pulse = 1 + Math.sin(now / 240) * 0.04;
+      const ringR = Math.min(d.r, 30) * pulse;
+      ctx.beginPath(); ctx.arc(p.x + d.x, p.y + d.y, ringR + 4, 0, 7);
+      ctx.strokeStyle = 'rgba(255,217,138,0.95)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.x + d.x, p.y + d.y, ringR, 0, 7);
+      ctx.strokeStyle = '#57d977'; ctx.lineWidth = 4; ctx.stroke();
       // A small flag so a find reads even at thumbnail size.
       ctx.fillStyle = '#57d977';
-      const fx = p.x + d.x + d.r * 0.72, fy = p.y + d.y - d.r * 0.72;
+      const fx = p.x + d.x + ringR * 0.72, fy = p.y + d.y - ringR * 0.72;
       ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + 20, fy + 6); ctx.lineTo(fx, fy + 12); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#12351e'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(fx, fy - 4); ctx.lineTo(fx, fy + 14); ctx.stroke();
@@ -285,6 +290,14 @@ function drawPanels(now) {
       ctx.moveTo(p.x + c.x + 13, p.y + c.y - 13); ctx.lineTo(p.x + c.x - 13, p.y + c.y + 13);
       ctx.stroke();
     }
+    ctx.fillStyle = 'rgba(255,240,200,0.8)';
+    for (let i = 0; i < 14; i++) {
+      const sx = p.x + ((i * 173 + 41) % PW), sy = p.y + ((i * 97 + 23) % 300);
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(now / 700 + i * 1.7));
+      ctx.globalAlpha = tw * 0.55;
+      ctx.beginPath(); ctx.arc(sx, sy, 1.8, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     ctx.restore();
     ctx.restore();
   });
@@ -344,20 +357,20 @@ function drawFooter(now) {
     ctx.textAlign = 'center';
     ctx.fillText(b.id === 'hint' ? `💡 Hint (H) · ${state.hintsLeft} left` : b.label, b.x + b.w / 2, 740);
   }
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#c9b8e8';
-  ctx.font = '15px Georgia, serif';
-  ctx.fillText('Arrows + Enter mark · Tab switches picture · wrong click −5s', 1256, 740);
-
   if (state.message && now < state.messageUntil) {
     ctx.textAlign = 'center';
-    ctx.font = '700 21px Georgia, serif';
-    const w = ctx.measureText(state.message).width + 44;
-    rr(640 - w / 2, 700 - 34, w, 40, 20);
-    ctx.fillStyle = 'rgba(23,18,51,0.88)'; ctx.fill();
+    ctx.font = '700 20px Georgia, serif';
+    const w = Math.min(620, ctx.measureText(state.message).width + 44);
+    rr(1256 - w, 716, w, 46, 14);
+    ctx.fillStyle = 'rgba(23,18,51,0.92)'; ctx.fill();
     ctx.strokeStyle = '#ffd98a'; ctx.lineWidth = 1.6; ctx.stroke();
     ctx.fillStyle = '#ffd98a';
-    ctx.fillText(state.message, 640, 687);
+    ctx.fillText(state.message, 1256 - w / 2, 740);
+  } else {
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#c9b8e8';
+    ctx.font = '15px Georgia, serif';
+    ctx.fillText('Arrows + Enter mark · Tab switches picture · wrong click −5s', 1256, 740);
   }
 }
 

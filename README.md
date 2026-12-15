@@ -22,7 +22,11 @@ A spot-the-difference hunt at a dusk railway station, built for the make.fun
 - **Stingy hints**: 3 / 3 / 2 per level, each one pulses a ring around a hiding
   difference and costs 10 seconds.
 - **A brass loupe** (`L`) magnifies the scene under your cursor for close work.
-- **Combo scoring**: quick consecutive finds multiply; mistakes break the chain.
+- **Combo scoring**: quick consecutive finds multiply; mistakes break the chain,
+  with a flame meter filling toward ×6.
+- **A living dusk**: layered clouds, brick station walls, a striped awning,
+  riveted carriages, wet-platform puddle reflections, foreground planters,
+  and twinkling lamplight over both pictures.
 
 ## Controls
 

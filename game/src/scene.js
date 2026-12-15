@@ -6,10 +6,10 @@
 
 const PALETTES = {
   dusk: {
-    skyTop: '#2b2a5e', skyMid: '#8a3b63', skyLow: '#f08a4b', sun: '#ffd98a',
-    hillFar: '#4a3566', hillNear: '#33254d', roof: '#241d3d', wall: '#5d4260',
-    wallTrim: '#f2c48d', platform: '#3a2c4a', platformEdge: '#f2c48d',
-    train: '#7a2e3f', trainTrim: '#f2c48d', windowLit: '#ffe9a8', windowDark: '#2c2440',
+    skyTop: '#3a2a72', skyMid: '#b83a6e', skyLow: '#ff9a4b', sun: '#ffd98a',
+    hillFar: '#4a3566', hillNear: '#33254d', roof: '#241d3d', wall: '#7a4a68',
+    wallTrim: '#f2c48d', platform: '#4a3560', platformEdge: '#f2c48d',
+    train: '#9e2b47', trainTrim: '#f2c48d', windowLit: '#ffe9a8', windowDark: '#2c2440',
     lampGlow: '#ffca7a', ink: '#1d1730', paper: '#f7e3c2',
   },
   night: {
@@ -46,7 +46,14 @@ function person(ctx, x, y, s, coat, skin, hat) {
   rr(ctx, x - 11 * s, y - 62 * s, 22 * s, 44 * s, 8 * s); ctx.fill();
   ctx.fillRect(x - 9 * s, y - 20 * s, 7 * s, 20 * s);
   ctx.fillRect(x + 2 * s, y - 20 * s, 7 * s, 20 * s);
+  ctx.strokeStyle = coat; ctx.lineWidth = 7 * s; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 10 * s, y - 54 * s); ctx.lineTo(x - 17 * s, y - 30 * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 10 * s, y - 54 * s); ctx.lineTo(x + 17 * s, y - 32 * s); ctx.stroke();
   circle(ctx, x, y - 72 * s, 10 * s, skin);
+  circle(ctx, x - 3.4 * s, y - 73 * s, 1.3 * s, '#241d3d');
+  circle(ctx, x + 3.4 * s, y - 73 * s, 1.3 * s, '#241d3d');
+  ctx.strokeStyle = '#8a4a3c'; ctx.lineWidth = 1.6 * s;
+  ctx.beginPath(); ctx.arc(x, y - 68 * s, 3.6 * s, 0.25, Math.PI - 0.25); ctx.stroke();
   ctx.fillStyle = hat;
   ctx.fillRect(x - 13 * s, y - 82 * s, 26 * s, 4 * s);
   rr(ctx, x - 8 * s, y - 94 * s, 16 * s, 12 * s, 3 * s); ctx.fill();
@@ -71,6 +78,15 @@ export function drawScene(ctx, level, altered) {
   ctx.fillStyle = glow; ctx.fillRect(360, 0, 240, 250);
   circle(ctx, 492, 120, level.palette === 'night' ? 26 : 34, p.sun);
   if (level.palette === 'night') circle(ctx, 504, 112, 22, p.skyMid);
+
+  // Layered dusk clouds (identical in both pictures).
+  ctx.fillStyle = 'rgba(255,183,150,0.35)';
+  for (const [x,y,w] of [[90,64,150],[300,44,190],[470,86,170],[170,108,130]]) {
+    ctx.beginPath(); ctx.ellipse(x,y,w/2,13,0,0,7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x+24,y-9,w/3,11,0,0,7); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(58,42,114,0.35)';
+  for (const [x,y,w] of [[210,84,170],[520,40,150]]) { ctx.beginPath(); ctx.ellipse(x,y,w/2,10,0,0,7); ctx.fill(); }
 
   // Birds — difference slot: three, or five.
   ctx.strokeStyle = p.ink; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
@@ -107,6 +123,12 @@ export function drawScene(ctx, level, altered) {
   // Door.
   ctx.fillStyle = p.ink; rr(ctx, 104, 316, 44, 86, 18); ctx.fill();
   circle(ctx, 140, 362, 3.5, p.wallTrim);
+
+  // Brick courses + striped awning over the door (texture, both pictures).
+  ctx.strokeStyle = 'rgba(29,23,48,0.25)'; ctx.lineWidth = 1.6;
+  for (let y = 196; y < 400; y += 18) { ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(216, y); ctx.stroke(); }
+  for (let y = 196, row = 0; y < 400; y += 18, row++) for (let x = 44 + (row % 2) * 24; x < 216; x += 48) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 18); ctx.stroke(); }
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? p.paper : '#c94f4f'; ctx.beginPath(); ctx.moveTo(96 + i * 10, 306); ctx.lineTo(106 + i * 10, 306); ctx.lineTo(103 + i * 10, 322); ctx.lineTo(99 + i * 10, 322); ctx.fill(); }
 
   // Clock on the gable — difference slot: 17:05 or 17:35.
   circle(ctx, 128, 118, 27, p.paper);
@@ -163,7 +185,7 @@ export function drawScene(ctx, level, altered) {
   ctx.fillText(has('sign') ? 'PERON 6' : 'PERON 9', 300, 167);
 
   // Hanging lanterns — difference slot: four, or three.
-  const lanternXs = has('lanterns') ? [356, 428, 500] : [356, 392, 428, 500];
+  const lanternXs = has('lanterns') ? [392, 464, 536] : [392, 428, 464, 536];
   for (const x of lanternXs) {
     const y = 140 - (x - 300) * 0.05;
     ctx.strokeStyle = p.ink; ctx.lineWidth = 2;
@@ -178,7 +200,12 @@ export function drawScene(ctx, level, altered) {
 
   // The train: locomotive nose right, two carriages.
   const trainY = 252;
-  ctx.fillStyle = p.train; rr(ctx, 246, trainY, 338, 118, 14); ctx.fill();
+  const tg = ctx.createLinearGradient(0, trainY, 0, trainY + 118);
+  tg.addColorStop(0, p.train); tg.addColorStop(0.55, p.train); tg.addColorStop(1, p.ink);
+  ctx.fillStyle = tg; rr(ctx, 246, trainY, 338, 118, 14); ctx.fill();
+  ctx.fillStyle = 'rgba(255,233,168,0.85)'; ctx.fillRect(246, trainY + 14, 338, 5);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  for (let x = 258; x < 576; x += 22) { ctx.beginPath(); ctx.arc(x, trainY + 78, 2.2, 0, 7); ctx.fill(); }
   ctx.fillStyle = p.roof; rr(ctx, 246, trainY - 14, 338, 22, 10); ctx.fill();
   ctx.fillStyle = p.trainTrim; ctx.fillRect(246, trainY + 84, 338, 7);
   // Carriage windows; one is a difference slot (lit or dark).
@@ -224,6 +251,20 @@ export function drawScene(ctx, level, altered) {
   for (let x = 0; x < W; x += 60) ctx.fillRect(x, 408, 3, 132);
   ctx.fillStyle = p.ink; ctx.fillRect(0, 516, W, 24);
   ctx.fillStyle = '#8a7a9e'; ctx.fillRect(0, 520, W, 4); ctx.fillRect(0, 532, W, 4);
+
+  // Wet platform: plank seams + warm puddle reflections of the lamps.
+  ctx.strokeStyle = 'rgba(20,14,38,0.45)'; ctx.lineWidth = 2;
+  for (let y = 424; y < 516; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  for (const [x,y,w] of [[90,472,120],[330,492,150],[500,466,110]]) {
+    const pg = ctx.createRadialGradient(x,y,4,x,y,w/2);
+    pg.addColorStop(0,'rgba(255,190,110,0.5)'); pg.addColorStop(1,'rgba(255,190,110,0)');
+    ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(x,y,w/2,13,0,0,7); ctx.fill();
+  }
+  // Foreground planters framing the bottom corners.
+  for (const x of [18, 560]) {
+    ctx.fillStyle = '#17352b';
+    for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.ellipse(x + i * 6, 528 - (i % 3) * 9, 7, 20, (i - 3) * 0.28, 0, 7); ctx.fill(); }
+  }
 
   // Platform lamp — difference slot: warm amber or green.
   ctx.fillStyle = p.ink; ctx.fillRect(59, 196, 6, 208);

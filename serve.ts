@@ -31,4 +31,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end('not found');
   }
-}).listen(8080, () => console.log('Senja di Peron Sembilan at http://localhost:8080'));
+}).listen(Number(process.argv[2] ?? 8080), () => console.log('Senja serving'));
