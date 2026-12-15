@@ -389,7 +389,8 @@ function drawOverlay(now) {
     ctx.fillStyle = '#f7e3c2';
     ctx.font = '20px Georgia, serif';
     ctx.fillText(`Every difference found · ${state.mistakes} mistake${state.mistakes === 1 ? '' : 's'} · best combo ×${state.bestCombo}`, 640, 372);
-    ctx.fillText(`Score ${state.score} — next departure: ${LEVELS[state.level + 1].name}, ${LEVELS[state.level + 1].diffs.length} differences`, 640, 406);
+    ctx.fillText(`Score ${state.score} — next: ${LEVELS[state.level + 1].name}`, 640, 398);
+    ctx.fillText(`${LEVELS[state.level + 1].diffs.length} differences waiting`, 640, 428);
     drawBigButton(`Board the ${LEVELS[state.level + 1].name} train →`, 640, 486);
   } else if (state.phase === 'finished') {
     ctx.font = '64px Georgia, serif';
@@ -518,6 +519,7 @@ window.addEventListener('keydown', (e) => {
   }
   else if (e.key === 'h' || e.key === 'H') useHint();
   else if (e.key === 'l' || e.key === 'L') state.loupe = !state.loupe;
+  else if (e.key === 'r' || e.key === 'R') { if (state.phase === 'play') startLevel(state.level, true); }
 });
 
 // ---------- screenshot staging (?shot=cover|hint|dawn|done) ----------
